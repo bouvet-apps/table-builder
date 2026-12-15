@@ -68,7 +68,7 @@ jobs:
           version="$(sed -n 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*//p' "$properties" | tr -d '\r')"
           group="$(sed -n 's/^[[:space:]]*group[[:space:]]*=[[:space:]]*//p' "$properties" | tr -d '\r')"
           artifact="$(sed -n 's/^[[:space:]]*projectName[[:space:]]*=[[:space:]]*//p' "$properties" | tr -d '\r')"
-          if [[ "$version" != "$RELEASE_TAG" || ! "$group" =~ ^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$ || "$artifact" != "app-text-improve" ]]; then
+          if [[ "$version" != "$RELEASE_TAG" || ! "$group" =~ ^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$ || "$artifact" != "tablebuilder" ]]; then
             echo "::error::Release version or Maven coordinates do not match gradle.properties."
             exit 1
           fi
@@ -92,7 +92,7 @@ jobs:
           fi
           mkdir -p release-source/build/libs
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern "app-text-improve-$RELEASE_TAG.jar" --dir release-source/build/libs
+            --pattern "tablebuilder-$RELEASE_TAG.jar" --dir release-source/build/libs
 
       - uses: actions/setup-java@v6
         with:
@@ -106,14 +106,14 @@ jobs:
           MAVEN_REPOSITORY: ${{ github.workspace }}/maven-repository
         run: |
           cd release-source
-          ./gradlew --init-script ../automation/.github/scripts/public-maven.init.gradle \
+          ./gradlew --init-script ../automation/.github/scripts/public-maeven.init.gradle \
             -Pcom.enonic.xp.app.production=true \
             :publishMavenPublicationToPublicMavenRepository -x jar --console=plain
           cd ..
-          test -s "maven-repository/$MAVEN_PATH/$RELEASE_TAG/app-text-improve-$RELEASE_TAG.jar"
-          test -s "maven-repository/$MAVEN_PATH/$RELEASE_TAG/app-text-improve-$RELEASE_TAG.pom"
+          test -s "maven-repository/$MAVEN_PATH/$RELEASE_TAG/tablebuilder-$RELEASE_TAG.jar"
+          test -s "maven-repository/$MAVEN_PATH/$RELEASE_TAG/tablebuilder-$RELEASE_TAG.pom"
           test -s "maven-repository/$MAVEN_PATH/maven-metadata.xml"
-          python3 automation/.github/scripts/fix-maven-metadata.py \
+          python3 automation/.github/scripts/fix-maeven-metadata.py \
             "maven-repository/$MAVEN_PATH/maven-metadata.xml"
 
       - name: Create GitHub App token
@@ -136,5 +136,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- "$MAVEN_PATH"
-          git commit -m "Publish app-text-improve $RELEASE_TAG"
+          git commit -m "Publish app-table-builder $RELEASE_TAG"
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main

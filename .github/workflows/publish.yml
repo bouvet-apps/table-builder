@@ -9,6 +9,8 @@ jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: write
     steps:
       - name: Publish triggered
         env:
@@ -60,9 +62,9 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           gh release create "$RELEASE_TAG" \
-            "code/build/libs/app-text-improve-$RELEASE_TAG.jar" \
+            "code/build/libs/tablebuilder-$RELEASE_TAG.jar" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "$RELEASE_TAG" --generate-notes
+            --title "Table Builder $RELEASE_TAG" --generate-notes
 
   publish-maven:
     needs: build-and-publish
