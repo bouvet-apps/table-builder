@@ -53,3 +53,23 @@ jobs:
             && printf '%s\n' '//npm.pkg.github.com/:_authToken=${BOUVET_GITHUB_TOKEN}' | cat - .npmrc > temp && mv temp .npmrc
             && enonic project gradle packageApplication
             && enonic project gradle -Pcom.enonic.xp.app.production=true :publishTableBuilderPublicationToGitHubPackagesRepository --console=plain"
+
+          - name: Create GitHub Release
+          env:
+            GH_TOKEN: ${{ github.token }}
+            RELEASE_TAG: ${{ github.ref_name }}
+          run: |
+            gh release create "$RELEASE_TAG" \
+              "build/libs/app-text-improve-$RELEASE_TAG.jar" \
+              --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "$RELEASE_TAG" --generate-notes
+
+        publish-maven:
+          needs: release
+          uses: ./.github/workflows/publish-maven.yml
+          permissions:
+            contents: read
+          with:
+            version: ${{ github.ref_name }}
+          secrets:
+            MAVEN_PUBLISHER_PRIVATE_KEY: ${{ secrets.MAVEN_PUBLISHER_PRIVATE_KEY }}
